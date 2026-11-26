@@ -1,0 +1,23 @@
+{
+  "resourceType": "organizations",
+  "items": [
+    {
+      "name": "JMeter Sample Org 1",
+      "officialAddress": {
+        "zipCode": "190001",
+        "town": {
+          "x": 1,
+          "y": 2,
+          "name": "Town A"
+        }
+      },
+      "annualTurnover": 500000,
+      "employeesCount": 42,
+      "rating": 4.1,
+      "type": "COMMERCIAL",
+      "postalAddress": {
+        "zipCode": "190002"
+      }
+    }
+  ]
+}

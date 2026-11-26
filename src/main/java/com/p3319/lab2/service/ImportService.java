@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,11 +21,9 @@ import com.p3319.lab2.imports.ImportFile;
 import com.p3319.lab2.imports.ImportFileParser;
 import com.p3319.lab2.imports.ImportItemReader;
 
-import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.JsonNode;
 
 @Service
-@RequiredArgsConstructor
 public class ImportService {
 
     private final ImportFileParser parser;
@@ -33,6 +33,24 @@ public class ImportService {
     private final PersonService personService;
     private final ImportJournalService journalService;
     private final TransactionTemplate transactionTemplate;
+
+    public ImportService(
+            ImportFileParser parser,
+            ImportItemReader reader,
+            ProductService productService,
+            OrganizationService organizationService,
+            PersonService personService,
+            ImportJournalService journalService,
+            PlatformTransactionManager transactionManager) {
+        this.parser = parser;
+        this.reader = reader;
+        this.productService = productService;
+        this.organizationService = organizationService;
+        this.personService = personService;
+        this.journalService = journalService;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
+    }
 
     public ImportOperationResponseDto importFile(MultipartFile file, User user) {
         ImportFile importFile = parser.parse(file);

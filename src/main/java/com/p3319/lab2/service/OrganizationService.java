@@ -3,6 +3,7 @@ package com.p3319.lab2.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.p3319.lab2.dto.common.AddressDto;
@@ -40,13 +41,17 @@ public class OrganizationService {
         return mapper.toDto(organization);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public OrganizationResponseDto create(OrganizationRequestDto dto) {
-        return create(dto, true);
+        return createInternal(dto, true);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public OrganizationResponseDto create(OrganizationRequestDto dto, boolean notify) {
+        return createInternal(dto, notify);
+    }
+
+    private OrganizationResponseDto createInternal(OrganizationRequestDto dto, boolean notify) {
         if (organizationRepository.countDuplicates(dto.getName(), 0L) > 0) {
             throw new ConflictException("Организация с таким названием уже существует");
         }
@@ -60,7 +65,7 @@ public class OrganizationService {
         return responseDto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public OrganizationResponseDto update(Long id, OrganizationRequestDto dto) {
         Organization existing = organizationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization with id " + id + " not found"));
@@ -99,7 +104,7 @@ public class OrganizationService {
         }
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public void delete(Long id) {
         if (!organizationRepository.existsById(id)) {
             throw new ResourceNotFoundException("Organization with id " + id + " not found");

@@ -1,0 +1,25 @@
+{
+  "resourceType": "persons",
+  "items": [
+    {
+      "name": "JMeter Imported Person 1",
+      "eyeColor": "BROWN",
+      "hairColor": "RED",
+      "location": {
+        "x": 11,
+        "y": 22,
+        "name": "Kazan"
+      },
+      "weight": 72,
+      "nationality": "RUSSIA"
+    },
+    {
+      "name": "JMeter Imported Person 2",
+      "eyeColor": null,
+      "hairColor": "WHITE",
+      "location": null,
+      "weight": 64,
+      "nationality": "JAPAN"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.p3319.lab2.dto.event.EventType;
@@ -60,13 +61,17 @@ public class ProductService {
         return mapper.toDto(product);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public ProductResponseDto create(ProductRequestDto dto) {
-        return create(dto, true);
+        return createInternal(dto, true);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public ProductResponseDto create(ProductRequestDto dto, boolean notify) {
+        return createInternal(dto, notify);
+    }
+
+    private ProductResponseDto createInternal(ProductRequestDto dto, boolean notify) {
         Organization manufacturer = organizationRepository.findById(dto.getManufacturerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Organization with id " + dto.getManufacturerId() + " not found"));
 
@@ -96,7 +101,7 @@ public class ProductService {
         return responseDto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public ProductResponseDto update(Integer id, ProductRequestDto dto) {
         Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product with id " + id + " not found"));
@@ -132,7 +137,7 @@ public class ProductService {
         return responseDto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void delete(Integer id) {
         if (!productRepository.existsById(id)) {
             throw new ResourceNotFoundException("Product with id " + id + " not found");
@@ -182,7 +187,7 @@ public class ProductService {
     }
 
     // special 5
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void reducePrice(Double percent) {
         if (percent == null || percent <= 0) {
             throw new IllegalArgumentException("Percent must be greater than 0");

@@ -1,0 +1,25 @@
+{
+  "resourceType": "persons",
+  "items": [
+    {
+      "name": "Valid Before Rollback",
+      "eyeColor": "BROWN",
+      "hairColor": "RED",
+      "location": {
+        "x": 1,
+        "y": 2,
+        "name": "City"
+      },
+      "weight": 75,
+      "nationality": "RUSSIA"
+    },
+    {
+      "name": "Invalid Weight Causes Rollback",
+      "eyeColor": "BROWN",
+      "hairColor": "RED",
+      "location": null,
+      "weight": -5,
+      "nationality": "SPAIN"
+    }
+  ]
+}

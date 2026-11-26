@@ -3,6 +3,7 @@ package com.p3319.lab2.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.p3319.lab2.dto.event.EventType;
@@ -40,11 +41,15 @@ public class PersonService {
 
     @Transactional
     public PersonResponseDto create(PersonRequestDto dto) {
-        return create(dto, true);
+        return createInternal(dto, true);
     }
 
     @Transactional
     public PersonResponseDto create(PersonRequestDto dto, boolean notify) {
+        return createInternal(dto, notify);
+    }
+
+    private PersonResponseDto createInternal(PersonRequestDto dto, boolean notify) {
         Person person = mapper.toEntity(dto);
         Person saved = personRepository.save(person);
         PersonResponseDto responseDto = mapper.toDto(saved);
@@ -54,7 +59,7 @@ public class PersonService {
         return responseDto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public PersonResponseDto update(Long id, PersonRequestDto dto) {
         Person existing = personRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Person with id " + id + " not found"));
@@ -80,7 +85,7 @@ public class PersonService {
         return responseDto;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public void delete(Long id) {
         if (!personRepository.existsById(id)) {
             throw new ResourceNotFoundException("Person with id " + id + " not found");
