@@ -1,11 +1,15 @@
 import { baseApi, type Page } from '@/shared/api'
 import type { ImportOperation, ImportOperationsQuery, ImportResourceType } from '../model/types'
 
-const IMPORTED_TAG = {
-  products: 'Product',
-  organizations: 'Organization',
-  persons: 'Person',
-} as const satisfies Record<ImportResourceType, string>
+const IMPORTED_TAGS = {
+  products: [
+    { type: 'Product' as const, id: 'LIST' },
+    { type: 'Organization' as const, id: 'LIST' },
+    { type: 'Person' as const, id: 'LIST' },
+  ],
+  organizations: [{ type: 'Organization' as const, id: 'LIST' }],
+  persons: [{ type: 'Person' as const, id: 'LIST' }],
+}
 
 export const importApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -21,7 +25,7 @@ export const importApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (result, _error, { resourceType }) =>
         result
-          ? [{ type: IMPORTED_TAG[resourceType], id: 'LIST' }, { type: 'Import', id: 'LIST' }]
+          ? [...IMPORTED_TAGS[resourceType], { type: 'Import', id: 'LIST' }]
           : [{ type: 'Import', id: 'LIST' }],
     }),
   }),
