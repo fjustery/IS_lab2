@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ImportRejectedException.class)
     public ResponseEntity<Map<String, String>> handleImportRejected(ImportRejectedException ex) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of("message", ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(ImportFormatException.class)

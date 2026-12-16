@@ -1,0 +1,98 @@
+<config
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.ehcache.org/v3"
+        xsi:schemaLocation="http://www.ehcache.org/v3 http://www.ehcache.org/schema/ehcache-core-3.10.xsd">
+
+    <persistence directory="/tmp/is-lab3-ehcache"/>
+
+    <cache-template name="domain-default">
+        <expiry>
+            <ttl unit="minutes">15</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">150</heap>
+            <offheap unit="MB">5</offheap>
+            <disk unit="MB" persistent="false">30</disk>
+        </resources>
+    </cache-template>
+
+    <cache alias="com.p3319.lab2.entity.Product">
+        <expiry>
+            <ttl unit="minutes">5</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+            <offheap unit="MB">10</offheap>
+            <disk unit="MB" persistent="false">50</disk>
+        </resources>
+    </cache>
+
+    <cache alias="com.p3319.lab2.entity.Coordinates">
+        <expiry>
+            <ttl unit="minutes">5</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+            <offheap unit="MB">10</offheap>
+            <disk unit="MB" persistent="false">50</disk>
+        </resources>
+    </cache>
+
+    <cache alias="com.p3319.lab2.entity.Organization" uses-template="domain-default"/>
+    <cache alias="com.p3319.lab2.entity.Person" uses-template="domain-default"/>
+
+    <cache alias="com.p3319.lab2.entity.Address">
+        <expiry>
+            <ttl unit="minutes">15</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">300</heap>
+            <offheap unit="MB">5</offheap>
+            <disk unit="MB" persistent="false">30</disk>
+        </resources>
+    </cache>
+
+    <cache alias="com.p3319.lab2.entity.Location">
+        <expiry>
+            <ttl unit="minutes">15</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">300</heap>
+            <offheap unit="MB">5</offheap>
+            <disk unit="MB" persistent="false">30</disk>
+        </resources>
+    </cache>
+
+    <cache alias="com.p3319.lab2.entity.User">
+        <expiry>
+            <ttl unit="minutes">20</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">100</heap>
+            <offheap unit="MB">2</offheap>
+            <disk unit="MB" persistent="false">10</disk>
+        </resources>
+    </cache>
+
+    <cache alias="default-query-results-region">
+        <expiry>
+            <ttl unit="minutes">5</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+            <offheap unit="MB">5</offheap>
+            <disk unit="MB" persistent="false">20</disk>
+        </resources>
+    </cache>
+
+    <cache alias="default-update-timestamps-region">
+        <expiry>
+            <none/>
+        </expiry>
+        <resources>
+            <heap unit="entries">500</heap>
+            <offheap unit="MB">5</offheap>
+            <disk unit="MB" persistent="false">20</disk>
+        </resources>
+    </cache>
+</config>
