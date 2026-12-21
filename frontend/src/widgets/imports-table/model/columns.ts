@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import type { ImportOperation, ImportStatus } from '@/entities/import-operation'
 import type { DataTableColumn } from '@/shared/ui'
 
@@ -17,5 +18,17 @@ export const columns: DataTableColumn<ImportOperation>[] = [
     title: 'Добавлено объектов',
     render: (operation) =>
       operation.status === 'SUCCESS' && operation.addedCount !== null ? operation.addedCount : dash,
+  },
+  {
+    id: 'file',
+    title: 'Файл',
+    render: (operation) =>
+      operation.status === 'SUCCESS' && operation.fileName
+        ? createElement(
+            'a',
+            { href: `/api/import/${operation.id}/file`, download: operation.fileName },
+            operation.fileName,
+          )
+        : dash,
   },
 ]

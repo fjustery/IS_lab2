@@ -152,7 +152,8 @@ public class EntityMapper {
             entity.getId(),
             entity.getStatus(),
             entity.getUser().getUsername(),
-            entity.getAddedCount()
+            entity.getAddedCount(),
+            entity.getFileName()
         );
     }
 }

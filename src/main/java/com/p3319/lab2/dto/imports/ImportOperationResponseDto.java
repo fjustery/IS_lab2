@@ -14,4 +14,5 @@ public class ImportOperationResponseDto {
     private ImportStatus status;
     private String username;
     private Integer addedCount;
+    private String fileName;
 }

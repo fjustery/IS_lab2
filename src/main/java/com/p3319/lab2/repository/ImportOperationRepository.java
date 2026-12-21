@@ -1,5 +1,7 @@
 package com.p3319.lab2.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -16,4 +18,7 @@ public interface ImportOperationRepository extends JpaRepository<ImportOperation
 
   @EntityGraph(attributePaths = "user")
   Page<ImportOperation> findAllByUserIdOrderByIdDesc(Long userId, Pageable pageable);
+
+  @EntityGraph(attributePaths = "user")
+  Optional<ImportOperation> findWithUserById(Long id);
 }

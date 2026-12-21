@@ -26,6 +26,12 @@ public class ImportOperation {
     @Column(name = "added_count", nullable = true)
     private Integer addedCount;
 
+    @Column(name = "file_name")
+    private String fileName;
+
+    @Column(name = "file_key", length = 512)
+    private String fileKey;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;

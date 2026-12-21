@@ -8,6 +8,7 @@ export interface ImportOperation {
   status: ImportStatus
   username: string
   addedCount: number | null
+  fileName: string | null
 }
 
 export interface ImportOperationsQuery {
