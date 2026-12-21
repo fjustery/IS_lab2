@@ -5,6 +5,7 @@ import type { DataTableColumn } from '@/shared/ui'
 const dash = '—'
 
 const STATUS_LABELS: Record<ImportStatus, string> = {
+  PENDING: 'В процессе',
   SUCCESS: 'Успешно',
   FAILED: 'Ошибка',
 }

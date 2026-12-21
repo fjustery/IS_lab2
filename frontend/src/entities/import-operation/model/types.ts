@@ -1,7 +1,7 @@
 export const IMPORT_RESOURCE_TYPES = ['products', 'organizations', 'persons'] as const
 export type ImportResourceType = (typeof IMPORT_RESOURCE_TYPES)[number]
 
-export type ImportStatus = 'SUCCESS' | 'FAILED'
+export type ImportStatus = 'PENDING' | 'SUCCESS' | 'FAILED'
 
 export interface ImportOperation {
   id: number

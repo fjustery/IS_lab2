@@ -1,5 +1,7 @@
 package com.p3319.lab2.entity;
 
+import java.time.ZonedDateTime;
+
 import com.p3319.lab2.entity.enums.ImportStatus;
 
 import jakarta.persistence.*;
@@ -29,11 +31,23 @@ public class ImportOperation {
     @Column(name = "file_name")
     private String fileName;
 
+    @Column(name = "staging_key", length = 512)
+    private String stagingKey;
+
     @Column(name = "file_key", length = 512)
     private String fileKey;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private ZonedDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;
-}
 
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = ZonedDateTime.now();
+        }
+    }
+}

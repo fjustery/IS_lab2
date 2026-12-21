@@ -71,7 +71,7 @@ public class ImportService {
             txDef.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
             txStatus = transactionManager.getTransaction(txDef);
 
-            ImportOperationResponseDto result = execute(importFile, user, preparedFile);
+            ImportOperationResponseDto pendingResult = execute(importFile, user, preparedFile);
             entityManager.flush();
 
             if (simulateFailure) {
@@ -82,26 +82,31 @@ public class ImportService {
             dbCommitted = true;
 
             s3StorageService.commitUpload(preparedFile);
-            return result;
+            return journalService.markSuccess(pendingResult.getId());
         } catch (RuntimeException e) {
-            if (txStatus != null && !txStatus.isCompleted()) {
-                try {
-                    transactionManager.rollback(txStatus);
-                } catch (RuntimeException rollbackEx) {
-                    log.warn("Ошибка отката транзакции БД: {}", rollbackEx.getMessage());
+            if (!dbCommitted) {
+                if (txStatus != null && !txStatus.isCompleted()) {
+                    try {
+                        transactionManager.rollback(txStatus);
+                    } catch (RuntimeException rollbackEx) {
+                        log.warn("Ошибка отката транзакции БД: {}", rollbackEx.getMessage());
+                    }
                 }
-            }
 
-            if (preparedFile != null && !dbCommitted) {
-                s3StorageService.rollbackUpload(preparedFile);
-            }
-
-            if (!isDatabaseUnavailable(e)) {
-                try {
-                    journalService.recordFailure(user);
-                } catch (RuntimeException journalEx) {
-                    log.warn("Не удалось записать FAILED в журнал: {}", journalEx.getMessage());
+                if (preparedFile != null) {
+                    s3StorageService.rollbackUpload(preparedFile);
                 }
+
+                if (!isDatabaseUnavailable(e)) {
+                    try {
+                        journalService.recordFailure(user);
+                    } catch (RuntimeException journalEx) {
+                        log.warn("Не удалось записать FAILED в журнал: {}", journalEx.getMessage());
+                    }
+                }
+            } else {
+                log.warn("БД зафиксирована в статусе PENDING, финализация файла в S3 будет повторена фоновым восстановлением: {}",
+                        e.getMessage());
             }
 
             throw e;
@@ -136,7 +141,8 @@ public class ImportService {
             case PERSONS -> importAll(importFile.items(), PersonRequestDto.class,
                     (dto, index) -> personService.create(dto, false));
         };
-        return journalService.recordSuccess(user, created, preparedFile.originalFileName(), preparedFile.committedKey());
+        return journalService.recordPending(
+                user, created, preparedFile.originalFileName(), preparedFile.stagingKey(), preparedFile.committedKey());
     }
 
     private void createProduct(ProductImportDto dto, int index) {

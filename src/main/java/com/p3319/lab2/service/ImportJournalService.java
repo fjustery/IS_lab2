@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.p3319.lab2.dto.imports.ImportOperationResponseDto;
@@ -19,7 +20,7 @@ import com.p3319.lab2.repository.ImportOperationRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class ImportJournalService {
 
   private static final int MAX_PAGE_SIZE = 100;
@@ -27,23 +28,47 @@ public class ImportJournalService {
   private final ImportOperationRepository importOperationRepository;
   private final EntityMapper mapper;
 
-  @Transactional 
-  public ImportOperationResponseDto recordSuccess(User user, int addedCount, String fileName, String fileKey) {
+  @Transactional
+  public ImportOperationResponseDto recordPending(
+      User user, int addedCount, String fileName, String stagingKey, String fileKey) {
     ImportOperation importOperation = new ImportOperation();
     importOperation.setUser(user);
     importOperation.setAddedCount(addedCount);
     importOperation.setFileName(fileName);
+    importOperation.setStagingKey(stagingKey);
     importOperation.setFileKey(fileKey);
-    importOperation.setStatus(ImportStatus.SUCCESS);
+    importOperation.setStatus(ImportStatus.PENDING);
     return mapper.toDto(importOperationRepository.save(importOperation));
   }
 
-  @Transactional 
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  public ImportOperationResponseDto markSuccess(Long operationId) {
+    ImportOperation operation = importOperationRepository.findWithUserById(operationId)
+        .orElseThrow(() -> new ResourceNotFoundException("Операция импорта #" + operationId + " не найдена"));
+    operation.setStatus(ImportStatus.SUCCESS);
+    operation.setStagingKey(null);
+    return mapper.toDto(importOperationRepository.save(operation));
+  }
+
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  public void markFailed(Long operationId) {
+    importOperationRepository.findById(operationId).ifPresent(operation -> {
+      operation.setStatus(ImportStatus.FAILED);
+      operation.setAddedCount(null);
+      operation.setFileName(null);
+      operation.setStagingKey(null);
+      operation.setFileKey(null);
+      importOperationRepository.save(operation);
+    });
+  }
+
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void recordFailure(User user) {
     ImportOperation importOperation = new ImportOperation();
     importOperation.setUser(user);
     importOperation.setAddedCount(null);
     importOperation.setFileName(null);
+    importOperation.setStagingKey(null);
     importOperation.setFileKey(null);
     importOperation.setStatus(ImportStatus.FAILED);
     importOperationRepository.save(importOperation);
@@ -67,7 +92,9 @@ public class ImportJournalService {
       throw new ForbiddenException("Нет доступа к файлу этой операции импорта");
     }
 
-    if (operation.getFileKey() == null || operation.getFileKey().isBlank()) {
+    if (operation.getStatus() != ImportStatus.SUCCESS
+        || operation.getFileKey() == null
+        || operation.getFileKey().isBlank()) {
       throw new ResourceNotFoundException("Для операции импорта #" + id + " файл не сохранён");
     }
 
